@@ -54,6 +54,23 @@ Show  the  10  highest-scoring  tests,  sorted  by  failure  count  (--sort  sco
 
     flakyguard  run1.xml  run2.xml  run3.xml  --top  10  --sort  fails
   
+### CTRF export
+
+Pass reports in run order and use `--ctrf` to write
+[Common Test Report Format](https://www.ctrf.io/docs/specification/overview) JSON:
+
+```bash
+flakyguard run1.xml run2.xml run3.xml --ctrf > ctrf-report.json
+```
+
+The standard `results.tests` and `results.summary` describe only the last
+input report; durations are in milliseconds and unavailable run timestamps
+are zero. Two separate runs are not retries of the same test. The comparison
+across all input reports is in `results.extra["flakyguard.history"]`. Its
+`tests` use the same score and failure filters as `--json`; the standard
+last-run results stay unfiltered. If passing a directory, its XML files are
+processed in filename order. CI gate flags still use the cross-run comparison.
+
 ### CI gate
 
 Fail the build when flakiness crosses your line:
@@ -161,12 +178,13 @@ stable (always passes *or* always fails), `1` means a coin flip. Tests are
 only flagged flaky if they both passed and failed across at least `--min-runs`
 runs.
 
-For TestNG, each attempt counts as a run. A `SKIP` marked `retried="true"`
+TestNG methods are grouped by `Class::method` when the class name is available.
+Each attempt counts as a run. A `SKIP` marked `retried="true"`
 counts as a failed attempt. Ordinary skips stay out of the score, and
 configuration methods are ignored. A failure followed by a successful retry
 scores 1.0, but still needs a third attempt to meet the default threshold.
-Try `flakyguard examples/testng-retries.xml --min-runs 2` to see `pay` flagged
-while `refund` (two failed attempts) stays off the list.
+Try `flakyguard examples/testng-retries.xml --min-runs 2` to see `CheckoutTest::pay`
+flagged while `CheckoutTest::refund` (two failed attempts) stays off the list.
 
 ## Roadmap
 
