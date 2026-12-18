@@ -150,4 +150,4 @@ def test_parse_report_streams_large_junit_and_testng_reports(tmp_path, monkeypat
 
     testng_results = parse_report(str(testng_path))
     assert len(testng_results) == 2500
-    assert testng_results[0].name == "m0" and testng_results[0].status == "passed"
+    assert testng_results[0].name == "C::m0" and testng_results[0].status == "passed"
